@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>이신자 · 디지털 명함</title>
+<style>
+  :root {
+    --bg-outer: #efeae0;
+    --bg-outer-2: #f7f4ed;
+    --banner-bg: #fcfaf4;
+    --card-bg: #ffffff;
+    --card-surface: #f7f3ea;
+    --card-border: #e8e0cf;
+    --text-main: #1b2230;
+    --text-sub: #5b6270;
+    --text-muted: #8a8375;
+    --gold: #b8924a;
+    --gold-light: #b8924a;
+    --gold-soft: rgba(184, 146, 74, 0.12);
+    --shadow: 0 12px 32px rgba(32, 26, 16, 0.08);
+    --radius-card: 24px;
+    --radius-item: 14px;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    background: radial-gradient(circle at 50% 0%, var(--bg-outer-2) 0%, var(--bg-outer) 72%);
+    color: var(--text-main);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+
+  .wrap {
+    width: 100%;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 18px 14px calc(92px + env(safe-area-inset-bottom));
+  }
+
+  .card {
+    width: 100%;
+    max-width: 420px;
+    background: var(--card-bg);
+    border-radius: var(--radius-card);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    border: 1px solid rgba(215, 184, 120, 0.25);
+    position: relative;
+  }
+
+  /* 상단 밝은 헤더 */
+  .banner {
+    background: transparent;
+    padding: 20px 22px 14px;
+    color: var(--gold);
+    position: relative;
+  }
+
+  .banner-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10.5px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+  }
+
+  .banner-top .line {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .banner-top .line::before {
+    content: "";
+    width: 16px;
+    height: 1px;
+    background: var(--gold);
+  }
+
+  .banner-en {
+    font-family: "Bodoni Moda", Georgia, serif;
+    font-size: 20px;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-align: center;
+    color: var(--text-main);
+    margin: 0 0 2px;
+  }
+
+  .banner-sub {
+    text-align: center;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin: 0;
+  }
+
+  /* 프로필 아바타 */
+  .avatar-wrap {
+    display: flex;
+    justify-content: center;
+    margin-top: 6px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .avatar-btn {
+    width: 92px;
+    height: 92px;
+    border-radius: 50%;
+    border: 2.5px solid var(--gold);
+    background: linear-gradient(145deg, #f3ecdc 0%, #e7dcc6 100%);
+    box-shadow: 0 8px 20px rgba(16, 27, 45, 0.18);
+    padding: 0;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+  }
+
+  .avatar-btn img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .avatar-initials {
+    font-family: "Bodoni Moda", Pretendard, serif;
+    font-size: 28px;
+    font-weight: 600;
+    color: #16253c;
+    letter-spacing: 0.04em;
+  }
+
+  .avatar-badge {
+    position: absolute;
+    right: 2px;
+    bottom: 2px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #16253c;
+    color: #e6cb90;
+    border: 1.5px solid #fcfaf4;
+    display: grid;
+    place-items: center;
+    font-size: 11px;
+  }
+
+  /* 메인 정보 */
+  .body {
+    padding: 14px 20px 22px;
+  }
+
+  .identity {
+    text-align: center;
+    margin-bottom: 18px;
+  }
+
+  .name-ko {
+    font-size: 25px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--text-main);
+    margin: 0 0 4px;
+  }
+
+  .role-line {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--gold);
+    margin: 0 0 8px;
+  }
+
+  .role-line span {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    color: var(--text-muted);
+    margin-left: 6px;
+    text-transform: uppercase;
+  }
+
+  .affil {
+    font-size: 13px;
+    color: var(--text-sub);
+    margin: 0;
+    line-height: 1.6;
+  }
+
+  /* 빠른 연락 4버튼 */
+  .quick-nav {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .q-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 11px 4px;
+    border-radius: 13px;
+    background: var(--card-surface);
+    border: 1px solid var(--card-border);
+    color: var(--text-main);
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.12s ease, background 0.15s ease;
+  }
+
+  .q-btn:active {
+    transform: scale(0.97);
+    background: #ede3cf;
+  }
+
+  .q-btn svg {
+    width: 18px;
+    height: 18px;
+    stroke: var(--gold);
+    fill: none;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .q-btn.is-empty {
+    opacity: 0.68;
+  }
+
+  /* 연락처 리스트 */
+  .contact-list {
+    border-top: 1px solid var(--card-border);
+    border-bottom: 1px solid var(--card-border);
+    margin-bottom: 16px;
+  }
+
+  .c-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 4px;
+    text-decoration: none;
+    color: var(--text-main);
+    font-size: 13.5px;
+  }
+
+  .c-row + .c-row {
+    border-top: 1px solid rgba(230, 220, 200, 0.7);
+  }
+
+  .c-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .c-left svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    stroke: var(--gold);
+    fill: none;
+    stroke-width: 1.8;
+  }
+
+  .c-val {
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .c-val.placeholder {
+    color: var(--text-muted);
+    font-weight: 400;
+  }
+
+  .c-label {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    flex-shrink: 0;
+  }
+
+  /* 아코디언 섹션 */
+  .section {
+    background: #fffdf8;
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-item);
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+
+  .sec-head {
+    width: 100%;
+    background: transparent;
+    border: 0;
+    padding: 13px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: left;
+  }
+
+  .sec-head-left {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+
+  .sec-icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    background: var(--gold-soft);
+    color: var(--gold);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .sec-icon svg {
+    width: 14px;
+    height: 14px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.9;
+  }
+
+  .chev {
+    width: 16px;
+    height: 16px;
+    stroke: var(--text-muted);
+    fill: none;
+    stroke-width: 2;
+    transition: transform 0.2s ease;
+    flex-shrink: 0;
+  }
+
+  .section.open .chev {
+    transform: rotate(180deg);
+  }
+
+  .sec-body {
+    display: none;
+    padding: 2px 14px 14px;
+    border-top: 1px solid rgba(230, 220, 200, 0.55);
+  }
+
+  .section.open .sec-body {
+    display: block;
+  }
+
+  .item-list {
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 0;
+  }
+
+  .item-list li {
+    position: relative;
+    padding-left: 14px;
+    font-size: 13.5px;
+    margin-bottom: 10px;
+  }
+
+  .item-list li:last-child {
+    margin-bottom: 0;
+  }
+
+  .item-list li::before {
+    content: "•";
+    position: absolute;
+    left: 0;
+    top: 0;
+    color: var(--gold);
+    font-weight: 700;
+  }
+
+  .item-title {
+    display: block;
+    font-weight: 700;
+    color: var(--text-main);
+  }
+
+  .item-desc {
+    display: block;
+    font-size: 12.5px;
+    color: var(--text-sub);
+    margin-top: 1px;
+  }
+
+  .card-foot {
+    text-align: center;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin: 14px 0 2px;
+  }
+
+  /* 하단 플로팅 액션바 */
+  .fab-bar {
+    position: fixed;
+    left: 50%;
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    z-index: 20;
+    width: max-content;
+    max-width: calc(100vw - 28px);
+  }
+
+  .fab {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 12px 18px;
+    border-radius: 999px;
+    border: 0;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 10px 24px rgba(5, 10, 20, 0.38);
+    text-decoration: none;
+  }
+
+  .fab-gold {
+    background: linear-gradient(135deg, #d7b878 0%, #b8924a 100%);
+    color: #141c2b;
+  }
+
+  .fab-dark {
+    background: rgba(20, 32, 52, 0.94);
+    color: #f6efe0;
+    border: 1px solid rgba(215, 184, 120, 0.35);
+  }
+
+  .fab svg {
+    width: 15px;
+    height: 15px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+  }
+
+  /* 편집 시트 */
+  .sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(7, 12, 22, 0.64);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 40;
+    padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
+  }
+
+  .sheet-backdrop.open {
+    display: flex;
+  }
+
+  .sheet {
+    width: 100%;
+    max-width: 420px;
+    background: var(--card-bg);
+    border-radius: 22px;
+    padding: 18px 18px 20px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    max-height: 85dvh;
+    overflow-y: auto;
+  }
+
+  .sheet-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+
+  .sheet-head h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+  }
+
+  .close-btn {
+    background: var(--card-surface);
+    border: 1px solid var(--card-border);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-sub);
+    cursor: pointer;
+  }
+
+  .field {
+    margin-bottom: 12px;
+  }
+
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-sub);
+    margin-bottom: 4px;
+  }
+
+  .field input, .field textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--card-border);
+    background: #fff;
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--text-main);
+  }
+
+  .field textarea {
+    min-height: 68px;
+    resize: vertical;
+  }
+
+  .sheet-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  .btn-save {
+    flex: 1;
+    padding: 12px;
+    border-radius: 12px;
+    border: 0;
+    background: #16253c;
+    color: #e6cb90;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .photo-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .photo-pick {
+    display: inline-block;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: var(--card-surface);
+    border: 1px solid var(--card-border);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .photo-clear {
+    background: transparent;
+    border: 0;
+    color: var(--text-muted);
+    font-size: 12.5px;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(74px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(10px);
+    background: rgba(16, 27, 45, 0.94);
+    color: #f9f3e6;
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 60;
+    white-space: nowrap;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  @media (min-width: 720px) {
+    .wrap {
+      padding-top: 34px;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <article class="card" aria-label="이신자 디지털 명함">
+    <header class="banner">
+      <div class="banner-top">
+        <span class="line">DIGITAL CARD</span>
+        <span id="bannerTag">BROADCAST &amp; MEDIA</span>
+      </div>
+      <p class="banner-en" id="enName">LEE SINJA</p>
+      <p class="banner-sub" id="enSub">JEONBUK SCIENCE COLLEGE · MEDIA</p>
+    </header>
+
+    <div class="avatar-wrap">
+      <button type="button" class="avatar-btn" id="avatarBtn" aria-label="프로필 사진 바꾸기">
+        <span class="avatar-initials" id="avatarInitials">신자</span>
+        <img id="avatarImg" alt="이신자 프로필 사진" hidden>
+        <span class="avatar-badge" aria-hidden="true">+</span>
+      </button>
+    </div>
+
+    <div class="body">
+      <section class="identity">
+        <h1 class="name-ko" id="koName">이신자</h1>
+        <p class="role-line">
+          <span id="roleKo" style="margin:0; font-size:13.5px; color:var(--gold); text-transform:none; letter-spacing:0;">방송연예미디어과 대학생</span>
+          <span>MEDIA MAJOR</span>
+        </p>
+        <p class="affil" id="affilText">
+          전북과학대학교 방송연예미디어과 2학년<br>
+          영상 제작 · 광고촬영 · AI 콘텐츠
+        </p>
+      </section>
+
+      <nav class="quick-nav" aria-label="빠른 연락">
+        <a class="q-btn" id="btnCall" href="tel:01036523734">
+          <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          <span>전화</span>
+        </a>
+        <button type="button" class="q-btn" id="btnIntro">
+          <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span>소개</span>
+        </button>
+        <button type="button" class="q-btn" id="btnEmail">
+          <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          <span>수정</span>
+        </button>
+        <button type="button" class="q-btn" id="btnVcard">
+          <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>저장</span>
+        </button>
+      </nav>
+
+      <div class="contact-list">
+        <a class="c-row" id="rowPhone" href="tel:01036523734">
+          <span class="c-left">
+            <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            <span class="c-val" id="phoneDisplay">010-3652-3734</span>
+          </span>
+          <span class="c-label">휴대전화</span>
+        </a>
+        <button type="button" class="c-row" id="rowEmail" style="width:100%; background:transparent; border:0; border-top:1px solid rgba(230,220,200,0.7); text-align:left; font-family:inherit; cursor:pointer;">
+          <span class="c-left">
+            <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            <span class="c-val placeholder" id="emailDisplay">이메일을 입력해 주세요 (탭해서 추가)</span>
+          </span>
+          <span class="c-label">이메일</span>
+        </button>
+      </div>
+
+      <section class="section open" data-sec="activities">
+        <button type="button" class="sec-head" aria-expanded="true">
+          <span class="sec-head-left">
+            <span class="sec-icon"><svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg></span>
+            <span>전공 및 주요 활동</span>
+          </span>
+          <svg class="chev" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="sec-body">
+          <ul class="item-list" id="listActivities">
+            <li>
+              <span class="item-title">영상 기획 및 촬영·편집</span>
+              <span class="item-desc">광고촬영제작, 9:16 숏폼 영상 및 스토리텔링 콘텐츠 제작</span>
+            </li>
+            <li>
+              <span class="item-title">방송·미디어 실무 제작</span>
+              <span class="item-desc">카메라 촬영, 내레이션·음향 구성 및 영상 편집 연출</span>
+            </li>
+            <li>
+              <span class="item-title">AI 활용 콘텐츠 제작</span>
+              <span class="item-desc">생성형 AI를 접목한 캠퍼스 홍보 영상·디지털 콘텐츠 기획</span>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="section" data-sec="bio">
+        <button type="button" class="sec-head" aria-expanded="false">
+          <span class="sec-head-left">
+            <span class="sec-icon"><svg viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></span>
+            <span>학력 및 프로젝트</span>
+          </span>
+          <svg class="chev" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="sec-body">
+          <ul class="item-list" id="listBio">
+            <li>
+              <span class="item-title">전북과학대학교 방송연예미디어과 재학</span>
+              <span class="item-desc">2학년 · 방송·영상·광고 제작 전공</span>
+            </li>
+            <li>
+              <span class="item-title">교내 공모전 및 학과 실무 프로젝트</span>
+              <span class="item-desc">혁신지원사업 AI 활용 숏폼 영상 제작 등 캠퍼스 미디어 활동</span>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="section" data-sec="channels">
+        <button type="button" class="sec-head" aria-expanded="false">
+          <span class="sec-head-left">
+            <span class="sec-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>
+            <span>소속 캠퍼스 및 채널</span>
+          </span>
+          <svg class="chev" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="sec-body">
+          <ul class="item-list" id="listChannels">
+            <li>
+              <span class="item-title">전북과학대학교</span>
+              <span class="item-desc">전북특별자치도 정읍시 · 방송연예미디어과</span>
+            </li>
+            <li id="snsItem" hidden>
+              <span class="item-title">유튜브 · SNS 채널</span>
+              <span class="item-desc" id="snsDisplay"></span>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <p class="card-foot">Lee Sinja · Digital Business Card</p>
+    </div>
+  </article>
+</div>
+
+<div class="fab-bar">
+  <button type="button" class="fab fab-dark" id="btnEdit">
+    <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+    <span>내용 수정</span>
+  </button>
+  <button type="button" class="fab fab-gold" id="btnShare">
+    <svg viewBox="0 0 24 24"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+    <span>연락처 저장</span>
+  </button>
+</div>
+
+<div class="sheet-backdrop" id="editSheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="sheetTitle">명함 정보 수정</h2>
+      <button type="button" class="close-btn" id="btnCloseSheet">닫기</button>
+    </div>
+
+    <div class="field">
+      <label>프로필 사진</label>
+      <div class="photo-row">
+        <label class="photo-pick">
+          사진 고르기
+          <input type="file" id="inPhoto" accept="image/*" hidden>
+        </label>
+        <button type="button" class="photo-clear" id="btnClearPhoto">기본 이니셜로</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="inRole">직함 / 한 줄 소개</label>
+      <input type="text" id="inRole" placeholder="예: 미디어 콘텐츠 크리에이터">
+    </div>
+
+    <div class="field">
+      <label for="inAffil">소속 및 설명 (줄바꿈 가능)</label>
+      <textarea id="inAffil" placeholder="전북과학대학교 방송연예미디어과&#10;AI · 숏폼 영상 기획 및 제작"></textarea>
+    </div>
+
+    <div class="field">
+      <label for="inEmail">이메일</label>
+      <input type="email" id="inEmail" placeholder="example@naver.com">
+    </div>
+
+    <div class="field">
+      <label for="inSns">유튜브 / 인스타그램 / 블로그 (선택)</label>
+      <input type="text" id="inSns" placeholder="예: @채널명 또는 주소">
+    </div>
+
+    <div class="sheet-actions">
+      <button type="button" class="btn-save" id="btnSave">저장하기</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  const K = {
+    role: "sinja_card_role",
+    affil: "sinja_card_affil",
+    email: "sinja_card_email",
+    sns: "sinja_card_sns",
+    photo: "sinja_card_photo"
+  };
+
+  const defaults = {
+    role: "방송연예미디어과 대학생",
+    affil: "전북과학대학교 방송연예미디어과 2학년\n영상 제작 · 광고촬영 · AI 콘텐츠",
+    email: "",
+    sns: "",
+    photo: "avatar.jpg"
+  };
+
+  const els = {
+    roleKo: document.getElementById("roleKo"),
+    affilText: document.getElementById("affilText"),
+    emailDisplay: document.getElementById("emailDisplay"),
+    rowEmail: document.getElementById("rowEmail"),
+    btnEmail: document.getElementById("btnEmail"),
+    snsItem: document.getElementById("snsItem"),
+    snsDisplay: document.getElementById("snsDisplay"),
+    avatarImg: document.getElementById("avatarImg"),
+    avatarInitials: document.getElementById("avatarInitials"),
+    editSheet: document.getElementById("editSheet"),
+    inRole: document.getElementById("inRole"),
+    inAffil: document.getElementById("inAffil"),
+    inEmail: document.getElementById("inEmail"),
+    inSns: document.getElementById("inSns"),
+    inPhoto: document.getElementById("inPhoto"),
+    toast: document.getElementById("toast")
+  };
+
+  function getVal(key, fb) {
+    try {
+      const v = localStorage.getItem(key);
+      return v !== null ? v : fb;
+    } catch (_) {
+      return fb;
+    }
+  }
+
+  function setVal(key, val) {
+    try {
+      if (val === "") localStorage.removeItem(key);
+      else localStorage.setItem(key, val);
+    } catch (_) {}
+  }
+
+  function showToast(msg) {
+    els.toast.textContent = msg;
+    els.toast.classList.add("show");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => els.toast.classList.remove("show"), 2200);
+  }
+
+  function render() {
+    const role = getVal(K.role, defaults.role);
+    const affil = getVal(K.affil, defaults.affil);
+    const email = getVal(K.email, defaults.email).trim();
+    const sns = getVal(K.sns, defaults.sns).trim();
+    const photo = getVal(K.photo, defaults.photo);
+
+    els.roleKo.textContent = role || defaults.role;
+    els.affilText.innerHTML = "";
+    (affil || defaults.affil).split(/\r?\n/).forEach((line, idx) => {
+      if (idx > 0) els.affilText.appendChild(document.createElement("br"));
+      els.affilText.appendChild(document.createTextNode(line));
+    });
+
+    if (email) {
+      els.emailDisplay.textContent = email;
+      els.emailDisplay.classList.remove("placeholder");
+      els.btnEmail.classList.remove("is-empty");
+    } else {
+      els.emailDisplay.textContent = "이메일을 입력해 주세요 (탭해서 추가)";
+      els.emailDisplay.classList.add("placeholder");
+      els.btnEmail.classList.add("is-empty");
+    }
+
+    if (sns) {
+      els.snsDisplay.textContent = sns;
+      els.snsItem.hidden = false;
+    } else {
+      els.snsItem.hidden = true;
+    }
+
+    if (photo && photo !== "none") {
+      els.avatarImg.src = photo;
+      els.avatarImg.hidden = false;
+      els.avatarInitials.hidden = true;
+    } else {
+      els.avatarImg.hidden = true;
+      els.avatarInitials.hidden = false;
+    }
+  }
+
+  function openSheet() {
+    els.inRole.value = getVal(K.role, defaults.role);
+    els.inAffil.value = getVal(K.affil, defaults.affil);
+    els.inEmail.value = getVal(K.email, defaults.email);
+    els.inSns.value = getVal(K.sns, defaults.sns);
+    els.editSheet.classList.add("open");
+  }
+
+  function closeSheet() {
+    els.editSheet.classList.remove("open");
+  }
+
+  function downloadVCard() {
+    const role = getVal(K.role, defaults.role);
+    const email = getVal(K.email, defaults.email).trim();
+    const lines = [
+      "BEGIN:VCARD",
+      "VERSION:3.0",
+      "N:이;신자;;;",
+      "FN:이신자",
+      "ORG:전북과학대학교 방송연예미디어과",
+      "TITLE:" + role,
+      "TEL;TYPE=CELL:+821036523734"
+    ];
+    if (email) lines.push("EMAIL;TYPE=INTERNET:" + email);
+    lines.push("END:VCARD");
+
+    const blob = new Blob([lines.join("\r\n")], { type: "text/vcard;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "이신자_명함.vcf";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    showToast("연락처 카드(.vcf)를 준비했어요");
+  }
+
+  // 아코디언 토글
+  document.querySelectorAll(".sec-head").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const sec = btn.closest(".section");
+      const willOpen = !sec.classList.contains("open");
+      sec.classList.toggle("open", willOpen);
+      btn.setAttribute("aria-expanded", String(willOpen));
+    });
+  });
+
+  // 편집 열기
+  document.getElementById("btnEdit").addEventListener("click", openSheet);
+  document.getElementById("avatarBtn").addEventListener("click", openSheet);
+  document.getElementById("btnCloseSheet").addEventListener("click", closeSheet);
+  els.editSheet.addEventListener("click", (e) => {
+    if (e.target === els.editSheet) closeSheet();
+  });
+
+  document.getElementById("btnIntro").addEventListener("click", () => {
+    const firstSec = document.querySelector('.section[data-sec="activities"]');
+    if (firstSec) {
+      firstSec.classList.add("open");
+      firstSec.querySelector(".sec-head").setAttribute("aria-expanded", "true");
+      firstSec.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  });
+
+  document.getElementById("btnEmail").addEventListener("click", openSheet);
+  els.rowEmail.addEventListener("click", () => {
+    if (!getVal(K.email, "").trim()) openSheet();
+  });
+
+  // 사진 선택 (작게 리사이즈해서 저장)
+  els.inPhoto.addEventListener("change", (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const size = 320;
+        const canvas = document.createElement("canvas");
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext("2d");
+        const min = Math.min(img.width, img.height);
+        const sx = (img.width - min) / 2;
+        const sy = (img.height - min) / 2;
+        ctx.drawImage(img, sx, sy, min, min, 0, 0, size, size);
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.84);
+        setVal(K.photo, dataUrl);
+        render();
+        showToast("프로필 사진을 적용했어요");
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  document.getElementById("btnClearPhoto").addEventListener("click", () => {
+    setVal(K.photo, "none");
+    render();
+    showToast("기본 이니셜로 바꿨어요");
+  });
+
+  document.getElementById("btnSave").addEventListener("click", () => {
+    setVal(K.role, els.inRole.value.trim());
+    setVal(K.affil, els.inAffil.value.trim());
+    setVal(K.email, els.inEmail.value.trim());
+    setVal(K.sns, els.inSns.value.trim());
+    render();
+    closeSheet();
+    showToast("명함 내용을 저장했어요");
+  });
+
+  document.getElementById("btnVcard").addEventListener("click", downloadVCard);
+  document.getElementById("btnShare").addEventListener("click", downloadVCard);
+
+  render();
+})();
+</script>
+</body>
+</html>
